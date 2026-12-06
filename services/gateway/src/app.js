@@ -1,0 +1,75 @@
+const crypto = require('crypto');
+const express = require('express');
+const helmet = require('helmet');
+const cors = require('cors');
+const rateLimit = require('express-rate-limit');
+const { createProxyMiddleware } = require('http-proxy-middleware');
+const { makeAuth } = require('./auth');
+
+function createApp({ logger, jwtSecret, gatewaySecret, authUrl, documentUrl, webOrigin }) {
+  const app = express();
+  app.disable('x-powered-by');
+  app.set('trust proxy', 1); // correct client IPs for rate limiting behind a load balancer
+
+  app.use(helmet());
+  app.use(cors({ origin: webOrigin.split(','), allowedHeaders: ['Content-Type', 'Authorization'] }));
+
+  // Request id + access log: one id follows the request into every service's logs.
+  app.use((req, res, next) => {
+    req.headers['x-request-id'] = req.headers['x-request-id'] || crypto.randomUUID();
+    const start = Date.now();
+    res.on('finish', () => {
+      logger.info({ reqId: req.headers['x-request-id'], method: req.method, path: req.originalUrl,
+        status: res.statusCode, ms: Date.now() - start }, 'request');
+    });
+    next();
+  });
+
+  app.get('/health', (req, res) => res.json({ status: 'ok', service: 'gateway' }));
+
+  // Rate limits: generous for normal use, strict for login to slow down password guessing.
+  app.use('/api', rateLimit({ windowMs: 15 * 60 * 1000, limit: 600, standardHeaders: 'draft-7', legacyHeaders: false }));
+  app.use('/api/auth/login', rateLimit({
+    windowMs: 60 * 1000, limit: 10, standardHeaders: 'draft-7', legacyHeaders: false,
+    message: { error: 'Too many login attempts, try again in a minute' },
+  }));
+
+  const { requireAuth, optionalAuth } = makeAuth({ jwtSecret, gatewaySecret });
+
+  const proxy = (target) => createProxyMiddleware({
+    target,
+    changeOrigin: true,
+    xfwd: true,
+    proxyTimeout: 60000,
+    on: {
+      error: (err, req, res) => {
+        logger.error({ target, err: err.message }, 'Upstream service unreachable');
+        if (res.headersSent) return;
+        if (typeof res.status === 'function') res.status(502).json({ error: 'Service temporarily unavailable' });
+        else res.end();
+      },
+    },
+  });
+
+  // Route table: public path -> service. Bodies are not parsed here, so file
+  // uploads stream straight through to the document service.
+  const routes = [
+    { path: '/api/auth', target: `${authUrl}/auth`, isPublic: true },
+    { path: '/api/users', target: `${authUrl}/users` },
+    { path: '/api/departments', target: `${authUrl}/departments` },
+    { path: '/api/documents', target: `${documentUrl}/documents` },
+    { path: '/api/deadlines', target: `${documentUrl}/deadlines` },
+    { path: '/api/notifications', target: `${documentUrl}/notifications` },
+    { path: '/api/stats', target: `${documentUrl}/stats` },
+    { path: '/api/admin', target: `${documentUrl}/admin` },
+  ];
+
+  for (const r of routes) {
+    app.use(r.path, r.isPublic ? optionalAuth : requireAuth, proxy(r.target));
+  }
+
+  app.use((req, res) => res.status(404).json({ error: 'Not found' }));
+  return app;
+}
+
+module.exports = { createApp };

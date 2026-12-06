@@ -29,14 +29,28 @@ cp .env.example .env        # then fill in your own keys
 npm install                 # installs all workspaces
 npm run infra:up            # starts RabbitMQ in Docker
 npm run smoke               # checks publish/consume works
+npm run seed                # creates departments and demo users
+npm run dev                 # starts the backend services with auto-reload
 ```
+
+API requests to try: `docs/api-phase2.http` (VS Code REST Client extension).
+
+### Demo logins (password `Metro@1234`)
+
+| Role | Email |
+|---|---|
+| Admin | admin@metrodocs.dev |
+| Director | director@metrodocs.dev |
+| Records clerk | clerk@metrodocs.dev |
+| Engineering manager | eng.manager@metrodocs.dev |
+| Other managers | ops / mnt / fin / saf / hr `.manager@metrodocs.dev` |
 
 RabbitMQ dashboard: http://localhost:15672 (user `metrodocs`, password `metrodocs`).
 
 ## Build progress
 
 - [x] Phase 1: Setup and foundation
-- [ ] Phase 2: Auth service + API gateway
+- [x] Phase 2: Auth service + API gateway
 - [ ] Phase 3: Document ingest + RabbitMQ topology
 - [ ] Phase 4: OCR + AI workers
 - [ ] Phase 5: Read APIs + Socket.io

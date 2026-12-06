@@ -1,0 +1,42 @@
+### MetroDocs Phase 2 requests
+### Open in VS Code with the "REST Client" extension and click "Send Request" above each block.
+
+@base = http://localhost:4000/api
+
+### 1. Login as admin (copy the token from the response into @token below)
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "eng.manager@metrodocs.dev", "password": "Metro@1234" }
+
+###
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2YjE1NDAwZmY5ZDlmYWZlMWI5OGE1NTQiLCJyb2xlIjoiYWRtaW4iLCJkZXBhcnRtZW50IjpudWxsLCJuYW1lIjoiQWRtaW4iLCJpYXQiOjE3OTY1NTY1MDIsImV4cCI6MTc5NjU4NTMwMiwiaXNzIjoibWV0cm9kb2NzLWF1dGgifQ.MZcqdpEC6iB80IJkwN-rFzm1JgpUS1PUlxjItrWlX9U
+
+### 2. Who am I?
+GET {{base}}/auth/me
+Authorization: Bearer {{token}}
+
+### 3. List departments (any logged-in user)
+GET {{base}}/departments
+Authorization: Bearer {{token}}
+
+### 4. List users (admin only)
+GET {{base}}/users
+Authorization: Bearer {{token}}
+
+### 5. Create a user (admin only). Put a real department id from request 3.
+POST {{base}}/users
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "name": "N. Das", "email": "n.das@metrodocs.dev", "password": "Welcome@123", "role": "manager", "department": "6b15400ef9d9fafe1b98a54e" }
+
+### 6. Should fail with 401: no token
+GET {{base}}/users
+
+### 7. Should fail with 403: log in as a manager, use that token here
+GET {{base}}/users
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2YjE1NDAwZmY5ZDlmYWZlMWI5OGE1NTciLCJyb2xlIjoibWFuYWdlciIsImRlcGFydG1lbnQiOiI2YjE1NDAwZWY5ZDlmYWZlMWI5OGE1NGQiLCJuYW1lIjoiUi4gTmFpciIsImlhdCI6MTc5NjU1NjgzMywiZXhwIjoxNzk2NTg1NjMzLCJpc3MiOiJtZXRyb2RvY3MtYXV0aCJ9.a4SCQwoLr5NmV0AfMUGgFBc-qfk8devAnTVgI2XTYxU
+
+### 8. Should fail with 401: calling the auth service directly, skipping the gateway
+GET http://localhost:4001/departments
