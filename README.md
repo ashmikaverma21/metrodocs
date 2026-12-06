@@ -1,0 +1,48 @@
+# MetroDocs
+
+AI document intelligence platform for Kochi Metro Rail Limited, built on the real problem statement **SIH25080** from Smart India Hackathon 2025 (independent personal project).
+
+Every incoming document (English or Malayalam, digital or scanned) is read, classified, summarised in both languages, scanned for compliance deadlines and routed to the right department, with reminders and escalation until the work is done.
+
+## Repository layout
+
+```
+metrodocs/
+├── shared/                 # logger, config, MongoDB + RabbitMQ clients, event names
+├── services/
+│   ├── gateway/            # API gateway: JWT check, rate limit, routing
+│   ├── auth-service/       # users, departments, login
+│   └── document-service/   # upload, outbox, read APIs, Socket.io
+├── workers/
+│   ├── ocr/                # text extraction (pdf-parse, Gemini vision)
+│   ├── ai/                 # classify, summarise, deadlines (Gemini)
+│   └── notifier/           # in-app + email alerts, reminders, escalation, email import
+├── web/                    # React + Vite frontend
+├── scripts/                # smoke tests, seed, evaluation
+└── docker-compose.yml
+```
+
+## Run locally
+
+```bash
+cp .env.example .env        # then fill in your own keys
+npm install                 # installs all workspaces
+npm run infra:up            # starts RabbitMQ in Docker
+npm run smoke               # checks publish/consume works
+```
+
+RabbitMQ dashboard: http://localhost:15672 (user `metrodocs`, password `metrodocs`).
+
+## Build progress
+
+- [x] Phase 1: Setup and foundation
+- [ ] Phase 2: Auth service + API gateway
+- [ ] Phase 3: Document ingest + RabbitMQ topology
+- [ ] Phase 4: OCR + AI workers
+- [ ] Phase 5: Read APIs + Socket.io
+- [ ] Phase 6: Notifier + email import
+- [ ] Phase 7: Frontend foundation + clerk pages
+- [ ] Phase 8: Manager, director and admin pages
+- [ ] Phase 9: Tests + evaluation
+- [ ] Phase 10: Docker, CI/CD, deployment
+- [ ] Phase 11: README, demo, resume

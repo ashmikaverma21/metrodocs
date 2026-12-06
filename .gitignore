@@ -1,0 +1,21 @@
+# dependencies
+node_modules/
+
+# secrets: never commit
+.env
+.env.*
+!.env.example
+
+# build output
+dist/
+build/
+coverage/
+
+# logs and OS files
+*.log
+npm-debug.log*
+.DS_Store
+
+# editor
+.vscode/*
+!.vscode/extensions.json

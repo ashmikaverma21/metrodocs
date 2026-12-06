@@ -1,0 +1,22 @@
+# MetroDocs local infrastructure.
+# Phase 1: RabbitMQ only. Each service is added here in its own phase.
+services:
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: metrodocs-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: metrodocs
+      RABBITMQ_DEFAULT_PASS: metrodocs
+    ports:
+      - "5672:5672"     # AMQP: services connect here
+      - "15672:15672"   # management dashboard: http://localhost:15672
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  rabbitmq-data:
