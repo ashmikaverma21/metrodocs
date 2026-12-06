@@ -26,6 +26,7 @@ const DocumentSchema = new mongoose.Schema(
     status: { type: String, enum: STATUSES, default: 'received', index: true },
     timeline: [TimelineSchema],
     failureReason: String,
+    failedQueue: String, // which step gave up (q.ocr / q.ai), so an admin retry restarts there
 
     // OCR worker
     extractedText: { type: String, select: false }, // large: only loaded when asked for
@@ -51,7 +52,13 @@ const DocumentSchema = new mongoose.Schema(
 );
 
 DocumentSchema.index({ departments: 1, createdAt: -1 }); // department inbox
-DocumentSchema.index({ title: 'text', tags: 'text', 'summary.en': 'text' }); // search
+// Search index. MongoDB treats a field called "language" as the text-search language,
+// and rejects values it does not know ("ml"). language_override points it at a field we
+// never set, so every document is indexed as English (summary.en is always English).
+DocumentSchema.index(
+  { title: 'text', tags: 'text', 'summary.en': 'text' },
+  { name: 'document_search', default_language: 'english', language_override: 'searchLanguage' }
+);
 
 module.exports = mongoose.models.Document || mongoose.model('Document', DocumentSchema);
 module.exports.STATUSES = STATUSES;

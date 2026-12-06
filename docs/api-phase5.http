@@ -1,0 +1,96 @@
+### MetroDocs Phase 5 requests (VS Code REST Client)
+@base = http://localhost:4000/api
+
+### ---------- Logins: run each and paste the tokens below ----------
+### Clerk
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "clerk@metrodocs.dev", "password": "Metro@1234" }
+
+### Maintenance manager (the sample safety notice goes to Maintenance/Safety)
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "mnt.manager@metrodocs.dev", "password": "Metro@1234" }
+
+### Director
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "director@metrodocs.dev", "password": "Metro@1234" }
+
+### Admin
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "admin@metrodocs.dev", "password": "Metro@1234" }
+
+###
+@clerk = paste-clerk-token
+@manager = paste-manager-token
+@director = paste-director-token
+@admin = paste-admin-token
+
+### ---------- Clerk ----------
+### 1. Pipeline: every document, newest first
+GET {{base}}/documents?limit=10
+Authorization: Bearer {{clerk}}
+
+### 2. Only documents waiting for review
+GET {{base}}/documents/review
+Authorization: Bearer {{clerk}}
+
+### 3. Confirm a reviewed document (paste its id and one or more department ids from /departments)
+POST {{base}}/documents/PASTE_DOCUMENT_ID/review
+Authorization: Bearer {{clerk}}
+Content-Type: application/json
+
+{ "departments": ["PASTE_DEPARTMENT_ID"] }
+
+### ---------- Manager ----------
+### 4. Inbox: only my department's processed documents
+GET {{base}}/documents
+Authorization: Bearer {{manager}}
+
+### 5. Document detail with deadlines and a 5-minute link to the original file
+GET {{base}}/documents/PASTE_DOCUMENT_ID
+Authorization: Bearer {{manager}}
+
+### 6. Search
+GET {{base}}/documents/search?q=brake
+Authorization: Bearer {{manager}}
+
+### 7. Compliance calendar: my open deadlines
+GET {{base}}/deadlines?status=open
+Authorization: Bearer {{manager}}
+
+### 8. Mark a deadline done (paste a deadline id from request 5 or 7)
+PATCH {{base}}/deadlines/PASTE_DEADLINE_ID
+Authorization: Bearer {{manager}}
+Content-Type: application/json
+
+{ "status": "done" }
+
+### 9. Notifications (empty until the notifier arrives in Phase 6)
+GET {{base}}/notifications
+Authorization: Bearer {{manager}}
+
+### ---------- Director ----------
+### 10. Overview numbers, per-department on-time rate, escalations
+GET {{base}}/stats/overview
+Authorization: Bearer {{director}}
+
+### ---------- Admin ----------
+### 11. System health: queue depths and failed documents
+GET {{base}}/admin/system
+Authorization: Bearer {{admin}}
+
+### 12. Retry a failed document (only if request 11 lists one)
+POST {{base}}/admin/documents/PASTE_FAILED_DOCUMENT_ID/retry
+Authorization: Bearer {{admin}}
+
+### ---------- Should fail ----------
+### 13. Manager asking for the director's stats -> 403
+GET {{base}}/stats/overview
+Authorization: Bearer {{manager}}

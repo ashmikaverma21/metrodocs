@@ -95,7 +95,22 @@ class RabbitClient {
     await this._attach(c);
   }
 
-  async _attach({ queue, handler, prefetch, bindTo }) {
+  async _attach({ queue, handler, prefetch, bindTo, broadcast, pattern }) {
+    if (broadcast) {
+      const { queue: tmp } = await this.channel.assertQueue('', { exclusive: true, autoDelete: true });
+      await this.channel.bindQueue(tmp, EXCHANGE, pattern);
+      await this.channel.consume(tmp, async (msg) => {
+        if (!msg) return;
+        try {
+          await handler(JSON.parse(msg.content.toString()), msg);
+        } catch (err) {
+          this.logger.warn({ pattern, err: err.message }, 'Broadcast handler failed');
+        }
+        this.channel.ack(msg);
+      });
+      this.logger.info({ pattern }, 'Subscribed (broadcast)');
+      return;
+    }
     if (bindTo) await this.assertWorkQueue(queue, bindTo);
     await this.channel.prefetch(prefetch);
     await this.channel.consume(queue, async (msg) => {
@@ -144,6 +159,15 @@ class RabbitClient {
       this.logger.error({ ...log, sendErr: sendErr.message }, 'Failure handling failed, requeueing');
       this.channel.nack(msg, false, true);
     }
+  }
+
+  // Fan-out subscription: every running instance gets its own temporary queue and
+  // therefore every matching event (used for live Socket.io updates). No retries:
+  // a missed live update is harmless because pages also refetch.
+  async subscribe(pattern, handler) {
+    const s = { pattern, handler, broadcast: true };
+    this.consumers.push(s);
+    await this._attach(s);
   }
 
   async close() {

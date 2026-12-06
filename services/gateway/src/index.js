@@ -13,4 +13,5 @@ const app = createApp({
 });
 
 const port = Number(config.optional('GATEWAY_PORT', 4000));
-app.listen(port, () => logger.info({ port }, 'Gateway listening'));
+const server = app.listen(port, () => logger.info({ port }, 'Gateway listening'));
+server.on('upgrade', app.locals.handleUpgrade); // WebSocket connections for live updates

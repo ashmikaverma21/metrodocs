@@ -19,7 +19,7 @@ function createApp({ logger, jwtSecret, gatewaySecret, authUrl, documentUrl, web
     req.headers['x-request-id'] = req.headers['x-request-id'] || crypto.randomUUID();
     const start = Date.now();
     res.on('finish', () => {
-      logger.info({ reqId: req.headers['x-request-id'], method: req.method, path: req.originalUrl,
+      logger.info({ reqId: req.headers['x-request-id'], method: req.method, path: req.originalUrl.split('?')[0],
         status: res.statusCode, ms: Date.now() - start }, 'request');
     });
     next();
@@ -34,7 +34,7 @@ function createApp({ logger, jwtSecret, gatewaySecret, authUrl, documentUrl, web
     message: { error: 'Too many login attempts, try again in a minute' },
   }));
 
-  const { requireAuth, optionalAuth } = makeAuth({ jwtSecret, gatewaySecret });
+  const { requireAuth, optionalAuth, socketAuth, authenticateUpgrade } = makeAuth({ jwtSecret, gatewaySecret });
 
   const proxy = (target) => createProxyMiddleware({
     target,
@@ -67,6 +67,28 @@ function createApp({ logger, jwtSecret, gatewaySecret, authUrl, documentUrl, web
   for (const r of routes) {
     app.use(r.path, r.isPublic ? optionalAuth : requireAuth, proxy(r.target));
   }
+
+  // Socket.io (live updates) goes to the document service. pathFilter keeps the full
+  // /socket.io path, which both long-polling and WebSocket upgrades need.
+  const socketProxy = createProxyMiddleware({
+    target: documentUrl,
+    changeOrigin: true,
+    pathFilter: '/socket.io',
+    on: { error: (err, req, res) => { logger.error({ err: err.message }, 'Socket proxy error'); if (res.destroy) res.destroy(); } },
+  });
+  app.use('/socket.io', socketAuth);
+  app.use(socketProxy);
+
+  // Called by index.js for WebSocket upgrade requests.
+  app.locals.handleUpgrade = (req, socket, head) => {
+    if (!req.url.startsWith('/socket.io')) return socket.destroy();
+    const error = authenticateUpgrade(req);
+    if (error) {
+      socket.write('HTTP/1.1 401 Unauthorized\r\nConnection: close\r\n\r\n');
+      return socket.destroy();
+    }
+    socketProxy.upgrade(req, socket, head);
+  };
 
   app.use((req, res) => res.status(404).json({ error: 'Not found' }));
   return app;

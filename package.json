@@ -14,12 +14,15 @@
     "smoke": "node scripts/smoke-rabbit.js",
     "seed": "npm run seed -w @metrodocs/auth-service",
     "dev": "concurrently -n auth,gateway,docs,ocr,ai -c blue,magenta,green,yellow,cyan \"npm run dev -w @metrodocs/auth-service\" \"npm run dev -w @metrodocs/gateway\" \"npm run dev -w @metrodocs/document-service\" \"npm run dev -w @metrodocs/ocr-worker\" \"npm run dev -w @metrodocs/ai-worker\"",
-    "dev:workers": "concurrently -n ocr,ai -c yellow,cyan \"npm run dev -w @metrodocs/ocr-worker\" \"npm run dev -w @metrodocs/ai-worker\""
+    "dev:workers": "concurrently -n ocr,ai -c yellow,cyan \"npm run dev -w @metrodocs/ocr-worker\" \"npm run dev -w @metrodocs/ai-worker\"",
+    "watch:live": "node scripts/watch-live.js",
+    "test:phase5": "node scripts/test-phase5.js"
   },
   "engines": {
     "node": ">=20"
   },
   "devDependencies": {
-    "concurrently": "^9.1.0"
+    "concurrently": "^9.1.0",
+    "socket.io-client": "^4.8.1"
   }
 }

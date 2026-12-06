@@ -4,4 +4,5 @@ module.exports = {
   Document: require('./Document'),
   Outbox: require('./Outbox'),
   Deadline: require('./Deadline'),
+  Notification: require('./Notification'),
 };

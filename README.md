@@ -54,7 +54,7 @@ MinIO console: http://localhost:9001 (user `metrodocs`, password `metrodocs-secr
 - [x] Phase 2: Auth service + API gateway
 - [x] Phase 3: Document ingest + RabbitMQ topology
 - [x] Phase 4: OCR + AI workers
-- [ ] Phase 5: Read APIs + Socket.io
+- [x] Phase 5: Read APIs + Socket.io
 - [ ] Phase 6: Notifier + email import
 - [ ] Phase 7: Frontend foundation + clerk pages
 - [ ] Phase 8: Manager, director and admin pages
