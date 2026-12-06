@@ -35,6 +35,17 @@ npm run dev                 # starts every service and the web app (http://local
 
 API requests to try: `docs/api-phase2.http`, `docs/api-phase3.http` (VS Code REST Client extension). Sample files: `docs/samples/`.
 
+## Run everything in Docker
+
+```bash
+npm run docker:up           # builds one image, starts RabbitMQ, MinIO and all 7 services
+                            # open http://localhost:4000 (the gateway serves the web app too)
+npm run docker:logs         # follow the logs
+npm run docker:down         # stop
+```
+
+CI (GitHub Actions, `.github/workflows/ci.yml`): every push runs the unit and API tests, builds the web app and the Docker image; pushes to `main` publish the image to GitHub Container Registry and trigger the deploy hook when configured.
+
 ## Tests and evaluation
 
 ```bash

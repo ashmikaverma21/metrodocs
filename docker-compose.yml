@@ -1,5 +1,28 @@
-# MetroDocs local infrastructure.
-# RabbitMQ (events) and MinIO (S3-compatible file storage). Each service is added here in its own phase.
+# MetroDocs with Docker.
+#   npm run infra:up                     -> only RabbitMQ + MinIO (for npm run dev)
+#   docker compose --profile app up --build -> the whole system in containers, open http://localhost:4000
+# MongoDB stays on Atlas (MONGO_URL from .env).
+
+x-app: &app
+  build: .
+  image: metrodocs:local
+  profiles: ["app"]
+  env_file: .env
+  restart: unless-stopped
+  environment: &app-env
+    NODE_ENV: production
+    RABBIT_URL: amqp://metrodocs:metrodocs@rabbitmq:5672
+    S3_ENDPOINT: http://minio:9000
+    S3_PUBLIC_ENDPOINT: http://localhost:9000
+    AUTH_SERVICE_URL: http://auth:4001
+    DOCUMENT_SERVICE_URL: http://document:4002
+    WEB_ORIGIN: http://localhost:4000
+  depends_on:
+    rabbitmq:
+      condition: service_healthy
+    minio:
+      condition: service_started
+
 services:
   rabbitmq:
     image: rabbitmq:3.13-management
@@ -8,8 +31,8 @@ services:
       RABBITMQ_DEFAULT_USER: metrodocs
       RABBITMQ_DEFAULT_PASS: metrodocs
     ports:
-      - "5672:5672"     # AMQP: services connect here
-      - "15672:15672"   # management dashboard: http://localhost:15672
+      - "5672:5672"     # AMQP
+      - "15672:15672"   # dashboard: http://localhost:15672
     volumes:
       - rabbitmq-data:/var/lib/rabbitmq
     healthcheck:
@@ -18,10 +41,8 @@ services:
       timeout: 5s
       retries: 5
 
-  # S3-compatible object storage. The official minio/minio image was removed from
-  # Docker Hub in 2025; pgsty/minio is a maintained community fork with the same settings.
-  # The app talks to it with the official AWS SDK, so moving to AWS S3 is only a .env change.
-  # The document service creates the bucket on startup if it does not exist.
+  # S3-compatible storage. The official minio/minio image was removed from Docker Hub
+  # in 2025; pgsty/minio is a maintained community fork with the same settings.
   minio:
     image: pgsty/minio:latest
     container_name: metrodocs-minio
@@ -30,10 +51,43 @@ services:
       MINIO_ROOT_USER: metrodocs
       MINIO_ROOT_PASSWORD: metrodocs-secret
     ports:
-      - "9000:9000"   # S3 API: the app connects here
-      - "9001:9001"   # web console: http://localhost:9001
+      - "9000:9000"   # S3 API
+      - "9001:9001"   # console: http://localhost:9001
     volumes:
       - minio-data:/data
+
+  gateway:
+    <<: *app
+    command: ["node", "services/gateway/src/index.js"]
+    ports:
+      - "4000:4000"   # the app and the API: http://localhost:4000
+    environment:
+      <<: *app-env
+      GATEWAY_PORT: "4000"
+
+  auth:
+    <<: *app
+    command: ["node", "services/auth-service/src/index.js"]
+
+  document:
+    <<: *app
+    command: ["node", "services/document-service/src/index.js"]
+
+  ocr:
+    <<: *app
+    command: ["node", "workers/ocr/src/index.js"]
+
+  ai:
+    <<: *app
+    command: ["node", "workers/ai/src/index.js"]
+
+  notifier:
+    <<: *app
+    command: ["node", "workers/notifier/src/index.js"]
+
+  email:
+    <<: *app
+    command: ["node", "workers/email-ingest/src/index.js"]
 
 volumes:
   rabbitmq-data:

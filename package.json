@@ -26,7 +26,11 @@
     "test:unit": "jest tests/unit",
     "test:api": "jest tests/api --runInBand",
     "eval:generate": "node scripts/eval-generate.js",
-    "eval:run": "node scripts/eval-run.js"
+    "eval:run": "node scripts/eval-run.js",
+    "docker:up": "docker compose --profile app up --build -d",
+    "docker:down": "docker compose --profile app down",
+    "docker:logs": "docker compose --profile app logs -f --tail 50",
+    "start": "node scripts/start-all.js"
   },
   "engines": {
     "node": ">=20"
