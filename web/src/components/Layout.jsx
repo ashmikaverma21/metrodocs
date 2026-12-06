@@ -1,8 +1,10 @@
 // App shell: sidebar with the pages this role may open, top bar with bell and user.
+import { Suspense } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { useSocket } from '../realtime/SocketProvider';
 import NotificationBell from './NotificationBell';
+import { Spinner } from './ui';
 
 export const NAV = {
   clerk: [
@@ -23,6 +25,7 @@ export const NAV = {
   admin: [
     { to: '/system', label: 'System health' },
     { to: '/users', label: 'Users and roles' },
+    { to: '/overview', label: 'Overview' },
     { to: '/pipeline', label: 'Pipeline status' },
     { to: '/review', label: 'Review queue' },
     { to: '/upload', label: 'Upload' },
@@ -72,7 +75,9 @@ export default function Layout() {
           </div>
         </header>
         <main className="px-5 py-6 md:px-8 md:py-8 max-w-[1240px]">
-          <Outlet />
+          <Suspense fallback={<Spinner />}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
     </div>

@@ -36,6 +36,17 @@ async function checkDepartment(role, department) {
 
 module.exports = function userRoutes() {
   const router = express.Router();
+
+  // GET /users/team: people a deadline can be assigned to. Managers get their own
+  // department; admins pass ?department=<id>. Declared before the admin-only guard.
+  router.get('/team', requireRole('manager', 'admin'), asyncHandler(async (req, res) => {
+    const department = req.user.role === 'manager' ? req.user.department : req.query.department;
+    if (!department) throw new HttpError(400, 'Pass ?department=<id>');
+    objectId.parse(department);
+    const users = await User.find({ department, isActive: true }).select('name email role department').sort({ name: 1 }).lean();
+    res.json({ users: users.map((u) => ({ id: u._id.toString(), name: u.name, email: u.email, role: u.role })) });
+  }));
+
   router.use(requireRole('admin'));
 
   router.get('/', asyncHandler(async (req, res) => {

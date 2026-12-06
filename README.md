@@ -57,7 +57,7 @@ MinIO console: http://localhost:9001 (user `metrodocs`, password `metrodocs-secr
 - [x] Phase 5: Read APIs + Socket.io
 - [x] Phase 6: Notifier + email import
 - [x] Phase 7: Frontend foundation + clerk pages
-- [ ] Phase 8: Manager, director and admin pages
+- [x] Phase 8: Manager, director and admin pages
 - [ ] Phase 9: Tests + evaluation
 - [ ] Phase 10: Docker, CI/CD, deployment
 - [ ] Phase 11: README, demo, resume
