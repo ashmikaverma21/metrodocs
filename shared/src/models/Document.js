@@ -38,6 +38,7 @@ const DocumentSchema = new mongoose.Schema(
     departments: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Department' }],
     priority: { type: String, enum: ['low', 'medium', 'high', 'critical'] },
     confidence: Number, // 0 to 1; below the threshold goes to human review
+    reviewReasons: [String], // why the AI result needs a human (unknown department, unverified quote...)
     summary: { en: [String], ml: [String] },
     tags: [String],
     processedAt: Date,

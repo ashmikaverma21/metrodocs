@@ -7,9 +7,11 @@ const { ROLES, fromGateway, requireUser, requireRole } = require('./identity');
 const { asyncHandler, HttpError, errorHandler } = require('./http');
 const { Storage } = require('./storage');
 const models = require('./models');
+const ai = require('./ai');
+const { onShutdown, todayInIndia } = require('./lifecycle');
 
 module.exports = {
-  config, createLogger, connectMongo, mongoose, RabbitClient, Storage, models,
+  config, createLogger, connectMongo, mongoose, RabbitClient, Storage, models, ai, onShutdown, todayInIndia,
   ...events, // EXCHANGE, EVENTS, QUEUES, DEAD_QUEUE, RETRY_DELAY_MS, MAX_ATTEMPTS
   ROLES, fromGateway, requireUser, requireRole, asyncHandler, HttpError, errorHandler,
 };

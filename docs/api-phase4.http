@@ -1,0 +1,28 @@
+### MetroDocs Phase 4 requests (VS Code REST Client)
+### Workers must be running (npm run dev). Results appear 5-30 seconds after upload.
+@base = http://localhost:4000/api
+
+### 1. Login as the records clerk, then paste the token below
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "clerk@metrodocs.dev", "password": "Metro@1234" }
+
+###
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2YjE1NDAwZmY5ZDlmYWZlMWI5OGE1NTYiLCJyb2xlIjoiY2xlcmsiLCJkZXBhcnRtZW50IjoiNmIxNTQwMGZmOWQ5ZmFmZTFiOThhNTUzIiwibmFtZSI6IlMuIE1lbm9uIiwiaWF0IjoxNzk2NTY3NjIwLCJleHAiOjE3OTY1OTY0MjAsImlzcyI6Im1ldHJvZG9jcy1hdXRoIn0.PXESJEHwAlszQ6EBi9RYVo3dsfOpb6MnmMACMR7Saxc
+### 2. See what the AI made of a document (paste an id). Run it again after a few seconds.
+GET {{base}}/documents/6b1572b103c4053e0ed3ed48
+Authorization: Bearer {{token}}
+
+### 3. Upload an image (scan, photo or Malayalam notice) -> goes through Gemini vision.
+###    Save any PNG into docs/samples/ and change the file name in both places below.
+POST {{base}}/documents
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=MetroDocsBoundary
+
+--MetroDocsBoundary
+Content-Disposition: form-data; name="file"; filename="my-test-image.png"
+Content-Type: image/png
+
+< ./samples/my-test-image.png
+--MetroDocsBoundary--
