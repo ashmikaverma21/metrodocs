@@ -35,6 +35,14 @@ npm run dev                 # starts every service and the web app (http://local
 
 API requests to try: `docs/api-phase2.http`, `docs/api-phase3.http` (VS Code REST Client extension). Sample files: `docs/samples/`.
 
+## Tests and evaluation
+
+```bash
+npm test                    # unit + API tests (first run downloads an in-memory MongoDB once)
+npm run eval:generate       # writes the 30-document labelled evaluation set
+npm run eval:run            # runs it through the live pipeline; report in eval/results/latest.md
+```
+
 ### Demo logins (password `Metro@1234`)
 
 | Role | Email |
@@ -58,6 +66,6 @@ MinIO console: http://localhost:9001 (user `metrodocs`, password `metrodocs-secr
 - [x] Phase 6: Notifier + email import
 - [x] Phase 7: Frontend foundation + clerk pages
 - [x] Phase 8: Manager, director and admin pages
-- [ ] Phase 9: Tests + evaluation
+- [x] Phase 9: Tests + evaluation
 - [ ] Phase 10: Docker, CI/CD, deployment
 - [ ] Phase 11: README, demo, resume

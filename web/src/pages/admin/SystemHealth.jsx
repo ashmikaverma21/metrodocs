@@ -32,6 +32,19 @@ export default function SystemHealth() {
     }
   }
 
+  async function retryAll() {
+    setBusy('all');
+    try {
+      const r = await api.post('/admin/documents/retry-failed');
+      toast(`Restarted ${r.data.restarted} document(s)`, 'success');
+      qc.invalidateQueries({ queryKey: ['system'] });
+    } catch (err) {
+      toast(errorMessage(err), 'error');
+    } finally {
+      setBusy('');
+    }
+  }
+
   async function purge() {
     setBusy('purge');
     try {
@@ -81,7 +94,10 @@ export default function SystemHealth() {
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-lg font-bold">Failed documents</h2>
-          {dead && dead.messages > 0 && !confirmPurge && <Button variant="danger" onClick={() => setConfirmPurge(true)}>Clear dead-letter queue</Button>}
+          <div className="flex flex-wrap gap-2">
+            {failedDocuments.length > 1 && <Button variant="primary" onClick={retryAll} disabled={busy === 'all'}>{busy === 'all' ? 'Restarting…' : `Retry all ${failedDocuments.length}`}</Button>}
+            {dead && dead.messages > 0 && !confirmPurge && <Button variant="danger" onClick={() => setConfirmPurge(true)}>Clear dead-letter queue</Button>}
+          </div>
         </div>
         {confirmPurge && (
           <div className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm">

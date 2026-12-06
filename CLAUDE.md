@@ -83,7 +83,7 @@ Common issue: `EADDRINUSE` on 4000-4002 means an old `npm run dev` is still runn
 - [x] Phase 6: notifier (in-app + email, reminders, escalation) + email import worker (code done and tested in isolation)
 - [x] Phase 7: frontend foundation + clerk pages (web/: Vite 7, React 19, Tailwind 4, React Router 7, TanStack Query, socket.io-client; login, layout + bell, Upload, Pipeline, Review queue, Document detail; all role pages built in Phase 8)
 - [x] Phase 8: manager (Inbox, Compliance with assign/done, Search), director (Overview, Escalations), admin (System health with retry/purge, Users and roles); auth-service GET /users/team; pages lazy-loaded
-- [ ] Phase 9: tests + evaluation
+- [x] Phase 9: Jest unit tests (19, run in isolation) + API tests with mongodb-memory-server (run on her Mac); eval set of 30 synthetic labelled PDFs (eval/documents.js) + eval-run script; real numbers come from her eval run (eval/results/latest.md)
 - [ ] Phase 10: Docker, CI/CD, deployment
 - [ ] Phase 11: README, demo, resume
 

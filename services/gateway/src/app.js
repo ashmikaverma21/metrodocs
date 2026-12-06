@@ -1,4 +1,6 @@
 const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
 const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
@@ -6,7 +8,7 @@ const rateLimit = require('express-rate-limit');
 const { createProxyMiddleware } = require('http-proxy-middleware');
 const { makeAuth } = require('./auth');
 
-function createApp({ logger, jwtSecret, gatewaySecret, authUrl, documentUrl, webOrigin }) {
+function createApp({ logger, jwtSecret, gatewaySecret, authUrl, documentUrl, webOrigin, webDist }) {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1); // correct client IPs for rate limiting behind a load balancer
@@ -89,6 +91,15 @@ function createApp({ logger, jwtSecret, gatewaySecret, authUrl, documentUrl, web
     }
     socketProxy.upgrade(req, socket, head);
   };
+
+  // In production the gateway also serves the built React app, so the whole product
+  // lives on one URL (no CORS, one deployment). Unknown non-API paths get index.html
+  // so React Router can handle them.
+  if (webDist && fs.existsSync(path.join(webDist, 'index.html'))) {
+    app.use(express.static(webDist, { index: false, maxAge: '1h' }));
+    app.get(/^\/(?!api\/|socket\.io\/).*/, (req, res) => res.sendFile(path.join(webDist, 'index.html')));
+    logger.info({ webDist }, 'Serving the web app');
+  }
 
   app.use((req, res) => res.status(404).json({ error: 'Not found' }));
   return app;

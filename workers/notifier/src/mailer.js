@@ -4,6 +4,12 @@
 const nodemailer = require('nodemailer');
 
 function createMailer(config, logger) {
+  // EMAIL_ENABLED=false pauses emails (for example during a bulk evaluation run)
+  // without removing the SMTP settings. In-app notifications continue as usual.
+  if (config.optional('EMAIL_ENABLED', 'true') === 'false') {
+    logger.info('Email paused (EMAIL_ENABLED=false): in-app notifications only');
+    return { enabled: false, send: async () => {} };
+  }
   const host = config.optional('SMTP_HOST', '') || 'smtp.gmail.com';
   const user = config.optional('SMTP_USER', '');
   const pass = (config.optional('SMTP_PASS', '') || '').replace(/\s+/g, ''); // app passwords are shown with spaces

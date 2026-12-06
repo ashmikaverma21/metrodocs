@@ -6,13 +6,17 @@ const { S3Client, PutObjectCommand, GetObjectCommand, HeadBucketCommand, CreateB
 const { getSignedUrl } = require('@aws-sdk/s3-request-presigner');
 
 class Storage {
-  constructor({ region, bucket, accessKeyId, secretAccessKey, endpoint }) {
+  constructor({ region, bucket, accessKeyId, secretAccessKey, endpoint, publicEndpoint }) {
     this.bucket = bucket;
-    this.client = new S3Client({
+    const make = (ep) => new S3Client({
       region,
       credentials: { accessKeyId, secretAccessKey },
-      ...(endpoint ? { endpoint, forcePathStyle: true } : {}), // MinIO needs path-style URLs
+      ...(ep ? { endpoint: ep, forcePathStyle: true } : {}), // MinIO needs path-style URLs
     });
+    this.client = make(endpoint);
+    // Inside Docker the services reach storage at http://minio:9000, but a browser
+    // cannot; signed links are made against the address the browser can open.
+    this.signer = publicEndpoint && publicEndpoint !== endpoint ? make(publicEndpoint) : this.client;
   }
 
   static fromEnv(config) {
@@ -22,6 +26,7 @@ class Storage {
       accessKeyId: config.required('AWS_ACCESS_KEY_ID'),
       secretAccessKey: config.required('AWS_SECRET_ACCESS_KEY'),
       endpoint: config.optional('S3_ENDPOINT', '') || undefined,
+      publicEndpoint: config.optional('S3_PUBLIC_ENDPOINT', '') || undefined,
     });
   }
 
@@ -49,7 +54,7 @@ class Storage {
 
   // Short-lived link so the browser can open the original without the bucket being public.
   signedUrl(key, expiresInSeconds = 300) {
-    return getSignedUrl(this.client, new GetObjectCommand({ Bucket: this.bucket, Key: key }), { expiresIn: expiresInSeconds });
+    return getSignedUrl(this.signer, new GetObjectCommand({ Bucket: this.bucket, Key: key }), { expiresIn: expiresInSeconds });
   }
 }
 

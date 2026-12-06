@@ -36,16 +36,10 @@ module.exports = function adminRoutes({ rabbit, logger }) {
     });
   }));
 
-  // POST /admin/documents/:id/retry: restart a failed document from the step that failed
-  router.post('/documents/:id/retry', asyncHandler(async (req, res) => {
-    z.string().regex(/^[a-f0-9]{24}$/i).parse(req.params.id);
-    const doc = await Document.findById(req.params.id).select('+extractedText');
-    if (!doc) throw new HttpError(404, 'Document not found');
-    if (doc.status !== 'failed') throw new HttpError(409, 'Only failed documents can be retried');
-
+  // Restarts one failed document from the step that failed (status reset + outbox event together).
+  async function restart(doc) {
     let plan = RESTART[doc.failedQueue] || RESTART[QUEUES.OCR.name];
     if (plan.status === 'ocr_done' && !doc.extractedText) plan = RESTART[QUEUES.OCR.name]; // no text yet: start over
-
     const session = await mongoose.startSession();
     try {
       await session.withTransaction(async () => {
@@ -62,8 +56,26 @@ module.exports = function adminRoutes({ rabbit, logger }) {
     } finally {
       await session.endSession();
     }
-    logger.info({ documentId: req.params.id, restartAt: plan.status }, 'Document retry requested');
-    res.status(202).json({ ok: true, restartAt: plan.status });
+    return plan.status;
+  }
+
+  // POST /admin/documents/:id/retry: restart a failed document from the step that failed
+  router.post('/documents/:id/retry', asyncHandler(async (req, res) => {
+    z.string().regex(/^[a-f0-9]{24}$/i).parse(req.params.id);
+    const doc = await Document.findById(req.params.id).select('+extractedText');
+    if (!doc) throw new HttpError(404, 'Document not found');
+    if (doc.status !== 'failed') throw new HttpError(409, 'Only failed documents can be retried');
+    const restartAt = await restart(doc);
+    logger.info({ documentId: req.params.id, restartAt }, 'Document retry requested');
+    res.status(202).json({ ok: true, restartAt });
+  }));
+
+  // POST /admin/documents/retry-failed: restart every failed document (e.g. after an AI quota reset)
+  router.post('/documents/retry-failed', asyncHandler(async (req, res) => {
+    const docs = await Document.find({ status: 'failed' }).select('+extractedText').limit(200);
+    for (const doc of docs) await restart(doc);
+    logger.info({ count: docs.length, by: req.user.id }, 'Retry of all failed documents requested');
+    res.status(202).json({ restarted: docs.length });
   }));
 
   // POST /admin/dead/purge: clear the raw copies kept in the dead-letter queue

@@ -1,0 +1,722 @@
+{
+  "summary": {
+    "runAt": "2026-12-06T17:57:22.635Z",
+    "documents": 30,
+    "statusCounts": {
+      "failed": 30
+    },
+    "docTypeAccuracy": 0,
+    "primaryDepartmentAccuracy": 0,
+    "exactDepartmentSetMatch": 0,
+    "deadlines": {
+      "expected": 25,
+      "predicted": 0,
+      "truePositives": 0,
+      "precision": null,
+      "recall": 0,
+      "f1": null,
+      "sourceQuoteVerifiedRate": null
+    },
+    "noDeadlineDocuments": {
+      "count": 6,
+      "correctlyEmpty": 6
+    },
+    "processingSeconds": {
+      "median": null,
+      "p90": null,
+      "measuredOn": 0
+    }
+  },
+  "rows": [
+    {
+      "id": "E01",
+      "status": "failed",
+      "type": [
+        "safety_circular",
+        null,
+        false
+      ],
+      "dept": [
+        "SAF+MNT",
+        "-",
+        false
+      ],
+      "deadlines": [
+        "2026-12-20",
+        "-",
+        {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1
+        }
+      ]
+    },
+    {
+      "id": "E02",
+      "status": "failed",
+      "type": [
+        "invoice",
+        null,
+        false
+      ],
+      "dept": [
+        "FIN",
+        "-",
+        false
+      ],
+      "deadlines": [
+        "2027-01-05",
+        "-",
+        {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1
+        }
+      ]
+    },
+    {
+      "id": "E03",
+      "status": "failed",
+      "type": [
+        "job_card",
+        null,
+        false
+      ],
+      "dept": [
+        "MNT",
+        "-",
+        false
+      ],
+      "deadlines": [
+        "-",
+        "-",
+        {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        }
+      ]
+    },
+    {
+      "id": "E04",
+      "status": "failed",
+      "type": [
+        "regulatory_notice",
+        null,
+        false
+      ],
+      "dept": [
+        "SAF",
+        "-",
+        false
+      ],
+      "deadlines": [
+        "2026-12-12",
+        "-",
+        {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1
+        }
+      ]
+    },
+    {
+      "id": "E05",
+      "status": "failed",
+      "type": [
+        "policy",
+        null,
+        false
+      ],
+      "dept": [
+        "HR",
+        "-",
+        false
+      ],
+      "deadlines": [
+        "2026-12-15",
+        "-",
+        {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1
+        }
+      ]
+    },
+    {
+      "id": "E06",
+      "status": "failed",
+      "type": [
+        "tender",
+        null,
+        false
+      ],
+      "dept": [
+        "FIN",
+        "-",
+        false
+      ],
+      "deadlines": [
+        "2026-12-18",
+        "-",
+        {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1
+        }
+      ]
+    },
+    {
+      "id": "E07",
+      "status": "failed",
+      "type": [
+        "minutes",
+        null,
+        false
+      ],
+      "dept": [
+        "OPS+ENG",
+        "-",
+        false
+      ],
+      "deadlines": [
+        "2026-12-31 2027-01-15",
+        "-",
+        {
+          "tp": 0,
+          "fp": 0,
+          "fn": 2
+        }
+      ]
+    },
+    {
+      "id": "E08",
+      "status": "failed",
+      "type": [
+        "drawing",
+        null,
+        false
+      ],
+      "dept": [
+        "ENG",
+        "-",
+        false
+      ],
+      "deadlines": [
+        "2026-12-10",
+        "-",
+        {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1
+        }
+      ]
+    },
+    {
+      "id": "E09",
+      "status": "failed",
+      "type": [
+        "correspondence",
+        null,
+        false
+      ],
+      "dept": [
+        "OPS",
+        "-",
+        false
+      ],
+      "deadlines": [
+        "-",
+        "-",
+        {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        }
+      ]
+    },
+    {
+      "id": "E10",
+      "status": "failed",
+      "type": [
+        "invoice",
+        null,
+        false
+      ],
+      "dept": [
+        "FIN",
+        "-",
+        false
+      ],
+      "deadlines": [
+        "2026-12-13",
+        "-",
+        {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1
+        }
+      ]
+    },
+    {
+      "id": "E11",
+      "status": "failed",
+      "type": [
+        "safety_circular",
+        null,
+        false
+      ],
+      "dept": [
+        "SAF+OPS",
+        "-",
+        false
+      ],
+      "deadlines": [
+        "2026-12-20",
+        "-",
+        {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1
+        }
+      ]
+    },
+    {
+      "id": "E12",
+      "status": "failed",
+      "type": [
+        "job_card",
+        null,
+        false
+      ],
+      "dept": [
+        "MNT",
+        "-",
+        false
+      ],
+      "deadlines": [
+        "2027-01-09",
+        "-",
+        {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1
+        }
+      ]
+    },
+    {
+      "id": "E13",
+      "status": "failed",
+      "type": [
+        "regulatory_notice",
+        null,
+        false
+      ],
+      "dept": [
+        "ENG+SAF",
+        "-",
+        false
+      ],
+      "deadlines": [
+        "2027-01-31",
+        "-",
+        {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1
+        }
+      ]
+    },
+    {
+      "id": "E14",
+      "status": "failed",
+      "type": [
+        "policy",
+        null,
+        false
+      ],
+      "dept": [
+        "HR",
+        "-",
+        false
+      ],
+      "deadlines": [
+        "2027-02-28",
+        "-",
+        {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1
+        }
+      ]
+    },
+    {
+      "id": "E15",
+      "status": "failed",
+      "type": [
+        "tender",
+        null,
+        false
+      ],
+      "dept": [
+        "ENG",
+        "-",
+        false
+      ],
+      "deadlines": [
+        "2027-01-22",
+        "-",
+        {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1
+        }
+      ]
+    },
+    {
+      "id": "E16",
+      "status": "failed",
+      "type": [
+        "minutes",
+        null,
+        false
+      ],
+      "dept": [
+        "HR",
+        "-",
+        false
+      ],
+      "deadlines": [
+        "-",
+        "-",
+        {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        }
+      ]
+    },
+    {
+      "id": "E17",
+      "status": "failed",
+      "type": [
+        "correspondence",
+        null,
+        false
+      ],
+      "dept": [
+        "FIN",
+        "-",
+        false
+      ],
+      "deadlines": [
+        "2026-12-25",
+        "-",
+        {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1
+        }
+      ]
+    },
+    {
+      "id": "E18",
+      "status": "failed",
+      "type": [
+        "safety_circular",
+        null,
+        false
+      ],
+      "dept": [
+        "MNT+SAF",
+        "-",
+        false
+      ],
+      "deadlines": [
+        "2026-12-15",
+        "-",
+        {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1
+        }
+      ]
+    },
+    {
+      "id": "E19",
+      "status": "failed",
+      "type": [
+        "invoice",
+        null,
+        false
+      ],
+      "dept": [
+        "FIN",
+        "-",
+        false
+      ],
+      "deadlines": [
+        "2026-12-12",
+        "-",
+        {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1
+        }
+      ]
+    },
+    {
+      "id": "E20",
+      "status": "failed",
+      "type": [
+        "job_card",
+        null,
+        false
+      ],
+      "dept": [
+        "MNT+ENG",
+        "-",
+        false
+      ],
+      "deadlines": [
+        "-",
+        "-",
+        {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        }
+      ]
+    },
+    {
+      "id": "E21",
+      "status": "failed",
+      "type": [
+        "regulatory_notice",
+        null,
+        false
+      ],
+      "dept": [
+        "FIN",
+        "-",
+        false
+      ],
+      "deadlines": [
+        "2027-01-31",
+        "-",
+        {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1
+        }
+      ]
+    },
+    {
+      "id": "E22",
+      "status": "failed",
+      "type": [
+        "policy",
+        null,
+        false
+      ],
+      "dept": [
+        "SAF",
+        "-",
+        false
+      ],
+      "deadlines": [
+        "-",
+        "-",
+        {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        }
+      ]
+    },
+    {
+      "id": "E23",
+      "status": "failed",
+      "type": [
+        "minutes",
+        null,
+        false
+      ],
+      "dept": [
+        "SAF",
+        "-",
+        false
+      ],
+      "deadlines": [
+        "2026-12-30",
+        "-",
+        {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1
+        }
+      ]
+    },
+    {
+      "id": "E24",
+      "status": "failed",
+      "type": [
+        "correspondence",
+        null,
+        false
+      ],
+      "dept": [
+        "REC",
+        "-",
+        false
+      ],
+      "deadlines": [
+        "2026-12-31",
+        "-",
+        {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1
+        }
+      ]
+    },
+    {
+      "id": "E25",
+      "status": "failed",
+      "type": [
+        "tender",
+        null,
+        false
+      ],
+      "dept": [
+        "OPS",
+        "-",
+        false
+      ],
+      "deadlines": [
+        "2027-01-05",
+        "-",
+        {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1
+        }
+      ]
+    },
+    {
+      "id": "E26",
+      "status": "failed",
+      "type": [
+        "drawing",
+        null,
+        false
+      ],
+      "dept": [
+        "ENG",
+        "-",
+        false
+      ],
+      "deadlines": [
+        "-",
+        "-",
+        {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        }
+      ]
+    },
+    {
+      "id": "E27",
+      "status": "failed",
+      "type": [
+        "safety_circular",
+        null,
+        false
+      ],
+      "dept": [
+        "SAF+OPS",
+        "-",
+        false
+      ],
+      "deadlines": [
+        "2026-12-07",
+        "-",
+        {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1
+        }
+      ]
+    },
+    {
+      "id": "E28",
+      "status": "failed",
+      "type": [
+        "invoice",
+        null,
+        false
+      ],
+      "dept": [
+        "FIN",
+        "-",
+        false
+      ],
+      "deadlines": [
+        "2027-01-20",
+        "-",
+        {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1
+        }
+      ]
+    },
+    {
+      "id": "E29",
+      "status": "failed",
+      "type": [
+        "regulatory_notice",
+        null,
+        false
+      ],
+      "dept": [
+        "OPS",
+        "-",
+        false
+      ],
+      "deadlines": [
+        "2027-01-05",
+        "-",
+        {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1
+        }
+      ]
+    },
+    {
+      "id": "E30",
+      "status": "failed",
+      "type": [
+        "correspondence",
+        null,
+        false
+      ],
+      "dept": [
+        "HR",
+        "-",
+        false
+      ],
+      "deadlines": [
+        "2026-12-15",
+        "-",
+        {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1
+        }
+      ]
+    }
+  ]
+}
