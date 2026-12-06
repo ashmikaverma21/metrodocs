@@ -1,14 +1,7 @@
 // File upload rules: kept in memory (max 20 MB) because we hash the bytes and send
 // them to S3 straight away; nothing is written to the server's disk.
 const multer = require('multer');
-const { HttpError } = require('@metrodocs/shared');
-
-const ALLOWED = {
-  'application/pdf': 'pdf',
-  'image/png': 'png',
-  'image/jpeg': 'jpg',
-};
-const MAX_BYTES = 20 * 1024 * 1024;
+const { HttpError, ALLOWED_TYPES: ALLOWED, MAX_BYTES } = require('@metrodocs/shared');
 
 const multerUpload = multer({
   storage: multer.memoryStorage(),

@@ -9,9 +9,9 @@ Content-Type: application/json
 { "email": "clerk@metrodocs.dev", "password": "Metro@1234" }
 
 ###
-@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2YjE1NDAwZmY5ZDlmYWZlMWI5OGE1NTYiLCJyb2xlIjoiY2xlcmsiLCJkZXBhcnRtZW50IjoiNmIxNTQwMGZmOWQ5ZmFmZTFiOThhNTUzIiwibmFtZSI6IlMuIE1lbm9uIiwiaWF0IjoxNzk2NTY3NjIwLCJleHAiOjE3OTY1OTY0MjAsImlzcyI6Im1ldHJvZG9jcy1hdXRoIn0.PXESJEHwAlszQ6EBi9RYVo3dsfOpb6MnmMACMR7Saxc
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2YjE1NDAwZmY5ZDlmYWZlMWI5OGE1NTYiLCJyb2xlIjoiY2xlcmsiLCJkZXBhcnRtZW50IjoiNmIxNTQwMGZmOWQ5ZmFmZTFiOThhNTUzIiwibmFtZSI6IlMuIE1lbm9uIiwiaWF0IjoxNzk2NTczNzk3LCJleHAiOjE3OTY2MDI1OTcsImlzcyI6Im1ldHJvZG9jcy1hdXRoIn0.2lwn5QqhnVcuBGoaPWr18-q3njQTuOKaqQ32PqUvhBM
 ### 2. See what the AI made of a document (paste an id). Run it again after a few seconds.
-GET {{base}}/documents/6b15663d91745f97fcfa6a93
+GET {{base}}/documents/6b1580ef89de4f21f6504aec
 Authorization: Bearer {{token}}
 
 ### 3. Upload an image (scan, photo or Malayalam notice) -> goes through Gemini vision.
@@ -21,8 +21,8 @@ Authorization: Bearer {{token}}
 Content-Type: multipart/form-data; boundary=MetroDocsBoundary
 
 --MetroDocsBoundary
-Content-Disposition: form-data; name="file"; filename="my-test-image-2.png"
+Content-Disposition: form-data; name="file"; filename="my-test-image4.png"
 Content-Type: image/png
 
-< ./samples/my-test-image-2.png
+< ./samples/my-test-image4.png
 --MetroDocsBoundary--

@@ -30,7 +30,7 @@ npm install                 # installs all workspaces
 npm run infra:up            # starts RabbitMQ and MinIO (S3-compatible storage) in Docker
 npm run smoke               # checks publish/consume works
 npm run seed                # creates departments and demo users
-npm run dev                 # starts the backend services with auto-reload
+npm run dev                 # starts every service and the web app (http://localhost:5173)
 ```
 
 API requests to try: `docs/api-phase2.http`, `docs/api-phase3.http` (VS Code REST Client extension). Sample files: `docs/samples/`.
@@ -55,8 +55,8 @@ MinIO console: http://localhost:9001 (user `metrodocs`, password `metrodocs-secr
 - [x] Phase 3: Document ingest + RabbitMQ topology
 - [x] Phase 4: OCR + AI workers
 - [x] Phase 5: Read APIs + Socket.io
-- [ ] Phase 6: Notifier + email import
-- [ ] Phase 7: Frontend foundation + clerk pages
+- [x] Phase 6: Notifier + email import
+- [x] Phase 7: Frontend foundation + clerk pages
 - [ ] Phase 8: Manager, director and admin pages
 - [ ] Phase 9: Tests + evaluation
 - [ ] Phase 10: Docker, CI/CD, deployment

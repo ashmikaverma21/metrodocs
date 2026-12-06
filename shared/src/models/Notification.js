@@ -10,6 +10,7 @@ const NotificationSchema = new mongoose.Schema(
     document: { type: mongoose.Schema.Types.ObjectId, ref: 'Document' },
     deadline: { type: mongoose.Schema.Types.ObjectId, ref: 'Deadline' },
     dedupeKey: { type: String, unique: true, sparse: true }, // stops duplicate alerts on event redelivery
+    emailedAt: Date, // set once the email copy is sent, so a retry never emails twice
     read: { type: Boolean, default: false },
     readAt: Date,
   },

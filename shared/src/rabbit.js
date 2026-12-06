@@ -47,10 +47,10 @@ class RabbitClient {
     for (const c of this.consumers) await this._attach(c);
   }
 
-  // A work queue, its delayed retry queue, and the binding to an event.
-  async assertWorkQueue(name, routingKey) {
+  // A work queue, its delayed retry queue, and the binding(s) to events.
+  async assertWorkQueue(name, routingKeys) {
     await this.channel.assertQueue(name, { durable: true });
-    await this.channel.bindQueue(name, EXCHANGE, routingKey);
+    for (const key of [].concat(routingKeys)) await this.channel.bindQueue(name, EXCHANGE, key);
     await this.channel.assertQueue(`${name}.retry`, {
       durable: true,
       arguments: {
@@ -146,8 +146,10 @@ class RabbitClient {
       } else {
         await this.sendToQueue(DEAD_QUEUE, msg.content, { messageId: msg.properties.messageId, headers });
         this.logger.error(log, 'Handler failed permanently, moved to dead-letter queue');
-        // Tell the document service, unless this IS the failure consumer (avoids a loop).
-        if (queue !== QUEUES.DOC_FAILED.name && payload && payload.documentId) {
+        // Tell the document service, unless the failed message was itself a failure
+        // report (avoids an endless loop of doc.failed events).
+        const wasFailureEvent = msg.fields && msg.fields.routingKey === EVENTS.DOC_FAILED;
+        if (queue !== QUEUES.DOC_FAILED.name && !wasFailureEvent && payload && payload.documentId) {
           await this.publish(EVENTS.DOC_FAILED, {
             documentId: payload.documentId, queue, attempts, error: headers['x-last-error'],
           });

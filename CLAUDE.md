@@ -43,8 +43,9 @@ services/auth-service  :4001 login, /auth/me, users (admin), departments, seed s
 services/document-service :4002 upload, outbox relay, doc.failed consumer, (Phase 5: read APIs + Socket.io)
 workers/ocr            q.ocr -> text -> doc.text_ready
 workers/ai             q.ai -> analysis + deadlines -> doc.processed | doc.needs_review
-workers/notifier       (Phase 6)
-web/                   (Phase 7) React app
+workers/notifier       q.notifier (doc.processed/needs_review/failed) -> notifications + email; daily reminder cron
+workers/email-ingest   polls Gmail IMAP, imports attachments via shared ingestFile
+web/                   React app on :5173; Vite proxies /api and /socket.io to the gateway
 docs/                  api-phase2/3/4.http (REST Client), samples/ (test PDFs marked SAMPLE)
 docker-compose.yml     rabbitmq (5672, UI 15672), minio (9000, console 9001)
 ```
@@ -79,8 +80,8 @@ Common issue: `EADDRINUSE` on 4000-4002 means an old `npm run dev` is still runn
 - [x] Phase 3: upload, MinIO storage, outbox, retry/DLQ topology (tested by her)
 - [x] Phase 4: OCR + AI workers (code done and unit-tested; she was testing a fresh image upload for the vision + Malayalam path when this file was written)
 - [x] Phase 5: read APIs + Socket.io (code done and tested in isolation; she tests on her Mac)
-- [ ] Phase 6: notifier + email import
-- [ ] Phase 7: frontend foundation + clerk pages
+- [x] Phase 6: notifier (in-app + email, reminders, escalation) + email import worker (code done and tested in isolation)
+- [x] Phase 7: frontend foundation + clerk pages (web/: Vite 7, React 19, Tailwind 4, React Router 7, TanStack Query, socket.io-client; login, layout + bell, Upload, Pipeline, Review queue, Document detail; Phase 8 routes are placeholders)
 - [ ] Phase 8: manager, director, admin pages
 - [ ] Phase 9: tests + evaluation
 - [ ] Phase 10: Docker, CI/CD, deployment

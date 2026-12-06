@@ -1,0 +1,16 @@
+{
+  "name": "@metrodocs/notifier-worker",
+  "version": "0.1.0",
+  "private": true,
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "reminders": "node src/runReminders.js"
+  },
+  "dependencies": {
+    "@metrodocs/shared": "0.1.0",
+    "node-cron": "^3.0.3",
+    "nodemailer": "^6.9.16"
+  }
+}

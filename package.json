@@ -6,17 +6,22 @@
   "workspaces": [
     "shared",
     "services/*",
-    "workers/*"
+    "workers/*",
+    "web"
   ],
   "scripts": {
     "infra:up": "docker compose up -d rabbitmq minio",
     "infra:down": "docker compose down",
     "smoke": "node scripts/smoke-rabbit.js",
     "seed": "npm run seed -w @metrodocs/auth-service",
-    "dev": "concurrently -n auth,gateway,docs,ocr,ai -c blue,magenta,green,yellow,cyan \"npm run dev -w @metrodocs/auth-service\" \"npm run dev -w @metrodocs/gateway\" \"npm run dev -w @metrodocs/document-service\" \"npm run dev -w @metrodocs/ocr-worker\" \"npm run dev -w @metrodocs/ai-worker\"",
-    "dev:workers": "concurrently -n ocr,ai -c yellow,cyan \"npm run dev -w @metrodocs/ocr-worker\" \"npm run dev -w @metrodocs/ai-worker\"",
+    "dev": "concurrently -n auth,gateway,docs,ocr,ai,notify,email,web -c blue,magenta,green,yellow,cyan,red,gray,white \"npm run dev -w @metrodocs/auth-service\" \"npm run dev -w @metrodocs/gateway\" \"npm run dev -w @metrodocs/document-service\" \"npm run dev -w @metrodocs/ocr-worker\" \"npm run dev -w @metrodocs/ai-worker\" \"npm run dev -w @metrodocs/notifier-worker\" \"npm run dev -w @metrodocs/email-ingest-worker\" \"npm run dev -w @metrodocs/web\"",
+    "dev:workers": "concurrently -n ocr,ai,notify,email -c yellow,cyan,red,gray \"npm run dev -w @metrodocs/ocr-worker\" \"npm run dev -w @metrodocs/ai-worker\" \"npm run dev -w @metrodocs/notifier-worker\" \"npm run dev -w @metrodocs/email-ingest-worker\"",
     "watch:live": "node scripts/watch-live.js",
-    "test:phase5": "node scripts/test-phase5.js"
+    "test:phase5": "node scripts/test-phase5.js",
+    "reminders:now": "npm run reminders -w @metrodocs/notifier-worker",
+    "demo:deadlines": "node scripts/demo-deadlines.js",
+    "test:phase6": "node scripts/test-phase6.js",
+    "web": "npm run dev -w @metrodocs/web"
   },
   "engines": {
     "node": ">=20"

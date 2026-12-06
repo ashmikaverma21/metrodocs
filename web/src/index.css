@@ -1,0 +1,17 @@
+@import "tailwindcss";
+
+/* MetroDocs theme: metro-line colours on a white ground. */
+@theme {
+  --font-sans: "Figtree", "Noto Sans Malayalam", system-ui, sans-serif;
+  --color-line-blue: #0a5cff;
+  --color-line-green: #00a05a;
+  --color-line-amber: #ffb400;
+  --color-line-red: #d92018;
+  --color-ink: #111418;
+  --color-muted: #5a6270;
+  --color-panel: #f4f6f8;
+  --color-rule: #e3e6ea;
+}
+
+body { @apply bg-white text-ink antialiased; }
+.ml { font-family: "Noto Sans Malayalam", "Figtree", sans-serif; }

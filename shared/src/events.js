@@ -7,6 +7,7 @@ const EVENTS = Object.freeze({
   DOC_PROCESSED: 'doc.processed',       // AI done, notify managers
   DOC_NEEDS_REVIEW: 'doc.needs_review', // AI not confident, send to clerk
   DOC_FAILED: 'doc.failed',             // a worker gave up after all attempts
+  NOTIFICATION_CREATED: 'notification.created', // pushes the bell icon live
 });
 
 // Every work queue gets a sibling "<name>.retry" queue. Failed messages wait there
@@ -15,7 +16,7 @@ const EVENTS = Object.freeze({
 const QUEUES = Object.freeze({
   OCR: { name: 'q.ocr', bind: EVENTS.DOC_RECEIVED },
   AI: { name: 'q.ai', bind: EVENTS.DOC_TEXT_READY },
-  NOTIFIER: { name: 'q.notifier', bind: EVENTS.DOC_PROCESSED },
+  NOTIFIER: { name: 'q.notifier', bind: [EVENTS.DOC_PROCESSED, EVENTS.DOC_NEEDS_REVIEW, EVENTS.DOC_FAILED] },
   DOC_FAILED: { name: 'q.document.failed', bind: EVENTS.DOC_FAILED },
 });
 

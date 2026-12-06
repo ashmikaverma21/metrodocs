@@ -1,9 +1,8 @@
 const express = require('express');
-const crypto = require('crypto');
 const path = require('path');
 const { z } = require('zod');
-const { asyncHandler, HttpError, requireRole, requireUser, mongoose, models, EVENTS } = require('@metrodocs/shared');
-const { singleFile, ALLOWED } = require('../upload');
+const { asyncHandler, HttpError, requireRole, requireUser, mongoose, models, EVENTS, ingestFile } = require('@metrodocs/shared');
+const { singleFile } = require('../upload');
 const { canView, documentScope } = require('../access');
 const { documentListItem, documentDetail } = require('../serializers');
 
@@ -36,41 +35,22 @@ async function deadlineCounts(ids) {
 module.exports = function documentRoutes({ storage, logger }) {
   const router = express.Router();
 
-  // ---------- upload (Phase 3) ----------
-  // validate -> hash + duplicate check -> S3 -> Document + Outbox in ONE transaction -> 202
+  // ---------- upload ----------
+  // Same path as email import (shared ingestFile): hash -> duplicate check -> S3
+  // -> Document + outbox event in ONE transaction. Replies 202 straight away.
   router.post('/', requireRole('clerk', 'manager', 'admin'), singleFile, asyncHandler(async (req, res) => {
     if (!req.file) throw new HttpError(400, 'Attach a file in the "file" field');
     const title = z.string().trim().min(1).max(200).optional().parse(req.body.title) || path.parse(req.file.originalname).name;
 
-    const fileHash = crypto.createHash('sha256').update(req.file.buffer).digest('hex');
-    const existing = await Document.findOne({ fileHash }).select('_id title status').lean();
-    if (existing) {
-      return res.status(409).json({ error: 'This file was already uploaded', document: { id: existing._id, title: existing.title, status: existing.status } });
+    const { document, duplicate } = await ingestFile({
+      storage, buffer: req.file.buffer, originalName: req.file.originalname, mimeType: req.file.mimetype,
+      title, source: 'upload', uploadedBy: req.user.id,
+    });
+    if (duplicate) {
+      return res.status(409).json({ error: 'This file was already uploaded', document: { id: document._id, title: document.title, status: document.status } });
     }
-
-    const s3Key = `docs/${fileHash}.${ALLOWED[req.file.mimetype]}`;
-    await storage.upload(s3Key, req.file.buffer, req.file.mimetype);
-
-    let doc;
-    const session = await mongoose.startSession();
-    try {
-      await session.withTransaction(async () => {
-        [doc] = await Document.create([{
-          title, originalName: req.file.originalname, mimeType: req.file.mimetype, sizeBytes: req.file.size,
-          s3Key, fileHash, source: 'upload', uploadedBy: req.user.id, status: 'received',
-          timeline: [{ step: 'received', status: 'done', at: new Date() }],
-        }], { session });
-        await Outbox.create([{ eventType: EVENTS.DOC_RECEIVED, payload: { documentId: doc._id.toString() } }], { session });
-      });
-    } catch (err) {
-      if (err.code === 11000) throw new HttpError(409, 'This file was already uploaded');
-      throw err;
-    } finally {
-      await session.endSession();
-    }
-
-    logger.info({ documentId: doc._id.toString(), sizeBytes: req.file.size }, 'Document received');
-    res.status(202).json({ document: documentListItem(doc) });
+    logger.info({ documentId: document._id.toString(), sizeBytes: req.file.size }, 'Document received');
+    res.status(202).json({ document: documentListItem(document) });
   }));
 
   // ---------- list: inbox for managers, pipeline for clerks ----------

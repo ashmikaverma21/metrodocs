@@ -1,5 +1,5 @@
 // Events the document service listens to.
-const { models, QUEUES } = require('@metrodocs/shared');
+const { models, QUEUES, EVENTS } = require('@metrodocs/shared');
 const { documentListItem } = require('./serializers');
 const { emitTo } = require('./realtime');
 
@@ -33,6 +33,11 @@ async function startConsumers({ rabbit, logger }) {
     const rooms = [`doc:${documentId}`, 'staff'];
     if (doc.status === 'processed') rooms.push(...item.departments.map((d) => `dept:${d.id}`));
     emitTo(rooms, 'document:updated', item);
+  });
+
+  // The notifier created a notification: ring that user's bell on every open tab.
+  await rabbit.subscribe(EVENTS.NOTIFICATION_CREATED, async ({ userId, notification }) => {
+    if (userId && notification) emitTo([`user:${userId}`], 'notification:new', notification);
   });
 }
 
