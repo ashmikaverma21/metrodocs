@@ -27,13 +27,13 @@ metrodocs/
 ```bash
 cp .env.example .env        # then fill in your own keys
 npm install                 # installs all workspaces
-npm run infra:up            # starts RabbitMQ in Docker
+npm run infra:up            # starts RabbitMQ and MinIO (S3-compatible storage) in Docker
 npm run smoke               # checks publish/consume works
 npm run seed                # creates departments and demo users
 npm run dev                 # starts the backend services with auto-reload
 ```
 
-API requests to try: `docs/api-phase2.http` (VS Code REST Client extension).
+API requests to try: `docs/api-phase2.http`, `docs/api-phase3.http` (VS Code REST Client extension). Sample files: `docs/samples/`.
 
 ### Demo logins (password `Metro@1234`)
 
@@ -46,12 +46,13 @@ API requests to try: `docs/api-phase2.http` (VS Code REST Client extension).
 | Other managers | ops / mnt / fin / saf / hr `.manager@metrodocs.dev` |
 
 RabbitMQ dashboard: http://localhost:15672 (user `metrodocs`, password `metrodocs`).
+MinIO console: http://localhost:9001 (user `metrodocs`, password `metrodocs-secret`).
 
 ## Build progress
 
 - [x] Phase 1: Setup and foundation
 - [x] Phase 2: Auth service + API gateway
-- [ ] Phase 3: Document ingest + RabbitMQ topology
+- [x] Phase 3: Document ingest + RabbitMQ topology
 - [ ] Phase 4: OCR + AI workers
 - [ ] Phase 5: Read APIs + Socket.io
 - [ ] Phase 6: Notifier + email import

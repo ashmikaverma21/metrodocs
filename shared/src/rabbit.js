@@ -1,10 +1,11 @@
 // RabbitMQ client shared by all services.
 // - Confirm channel: publish() resolves only after RabbitMQ has stored the message.
-// - Persistent messages on a durable exchange survive a broker restart.
-// - Reconnects automatically if the connection drops.
-// Retry queues and the dead-letter queue are added in Phase 3.
+// - Persistent messages on durable queues survive a broker restart.
+// - setupTopology() declares every queue up front, so events published before a
+//   worker exists wait in its queue instead of being dropped.
+// - consume() retries failed messages with a delay, then parks them in q.dead.
 const amqp = require('amqplib');
-const { EXCHANGE } = require('./events');
+const { EXCHANGE, EVENTS, QUEUES, DEAD_QUEUE, RETRY_DELAY_MS, MAX_ATTEMPTS } = require('./events');
 
 class RabbitClient {
   constructor(url, logger) {
@@ -12,7 +13,8 @@ class RabbitClient {
     this.logger = logger;
     this.connection = null;
     this.channel = null;
-    this.consumers = []; // remembered so they can be re-attached after a reconnect
+    this.consumers = []; // re-attached after a reconnect
+    this.closing = false;
   }
 
   async connect({ retries = 10, delayMs = 3000 } = {}) {
@@ -24,8 +26,9 @@ class RabbitClient {
 
         this.connection.on('error', (err) => this.logger.error({ err: err.message }, 'RabbitMQ error'));
         this.connection.on('close', () => {
+          if (this.closing) return;
           this.logger.warn('RabbitMQ connection closed, reconnecting');
-          setTimeout(() => this.reconnect(), delayMs);
+          setTimeout(() => this.reconnect().catch((e) => this.logger.error({ err: e.message }, 'Reconnect failed')), delayMs);
         });
 
         this.logger.info('Connected to RabbitMQ');
@@ -40,52 +43,113 @@ class RabbitClient {
 
   async reconnect() {
     await this.connect();
+    if (this.topologyReady) await this.setupTopology();
     for (const c of this.consumers) await this._attach(c);
   }
 
-  publish(routingKey, payload, { messageId } = {}) {
+  // A work queue, its delayed retry queue, and the binding to an event.
+  async assertWorkQueue(name, routingKey) {
+    await this.channel.assertQueue(name, { durable: true });
+    await this.channel.bindQueue(name, EXCHANGE, routingKey);
+    await this.channel.assertQueue(`${name}.retry`, {
+      durable: true,
+      arguments: {
+        'x-message-ttl': RETRY_DELAY_MS,
+        'x-dead-letter-exchange': '',      // default exchange routes by queue name
+        'x-dead-letter-routing-key': name, // so the message returns to its own queue only
+      },
+    });
+  }
+
+  async setupTopology() {
+    await this.channel.assertQueue(DEAD_QUEUE, { durable: true });
+    for (const q of Object.values(QUEUES)) await this.assertWorkQueue(q.name, q.bind);
+    this.topologyReady = true;
+    this.logger.info({ queues: Object.values(QUEUES).map((q) => q.name) }, 'RabbitMQ topology ready');
+  }
+
+  publish(routingKey, payload, { messageId, headers } = {}) {
+    return this._send(EXCHANGE, routingKey, Buffer.from(JSON.stringify(payload)), { messageId, headers });
+  }
+
+  sendToQueue(queue, content, { messageId, headers } = {}) {
+    return this._send('', queue, content, { messageId, headers });
+  }
+
+  _send(exchange, routingKey, content, { messageId, headers }) {
     return new Promise((resolve, reject) => {
       this.channel.publish(
-        EXCHANGE,
-        routingKey,
-        Buffer.from(JSON.stringify(payload)),
-        { persistent: true, contentType: 'application/json', messageId, timestamp: Date.now() },
+        exchange, routingKey, content,
+        { persistent: true, contentType: 'application/json', messageId, headers, timestamp: Date.now() },
         (err) => (err ? reject(err) : resolve())
       );
     });
   }
 
-  // handler(payload, rawMessage) must resolve on success; a throw nacks the message.
-  async consume(queue, routingKey, handler, { prefetch = 5 } = {}) {
-    const c = { queue, routingKey, handler, prefetch };
+  // handler(payload, msg) resolves on success. Throw to retry; throw an error with
+  // retryable = false (e.g. a corrupt file) to skip retries and go straight to q.dead.
+  // Pass bindTo to declare an ad-hoc queue (used by the smoke test).
+  async consume(queue, handler, { prefetch = 5, bindTo } = {}) {
+    const c = { queue, handler, prefetch, bindTo };
     this.consumers.push(c);
     await this._attach(c);
   }
 
-  async _attach({ queue, routingKey, handler, prefetch }) {
-    await this.channel.assertQueue(queue, { durable: true });
-    await this.channel.bindQueue(queue, EXCHANGE, routingKey);
+  async _attach({ queue, handler, prefetch, bindTo }) {
+    if (bindTo) await this.assertWorkQueue(queue, bindTo);
     await this.channel.prefetch(prefetch);
     await this.channel.consume(queue, async (msg) => {
       if (!msg) return;
+      let payload;
       try {
-        const payload = JSON.parse(msg.content.toString());
+        payload = JSON.parse(msg.content.toString());
         await handler(payload, msg);
         this.channel.ack(msg);
       } catch (err) {
-        this.logger.error({ queue, err: err.message }, 'Handler failed');
-        this.channel.nack(msg, false, false); // Phase 3 routes this to retry / dead-letter
+        await this._handleFailure(queue, msg, payload, err);
       }
     });
-    this.logger.info({ queue, routingKey }, 'Consuming');
+    this.logger.info({ queue }, 'Consuming');
+  }
+
+  async _handleFailure(queue, msg, payload, err) {
+    const prev = msg.properties.headers || {};
+    const attempts = (Number(prev['x-attempts']) || 0) + 1;
+    const retryable = payload !== undefined && err.retryable !== false;
+    const headers = {
+      ...prev,
+      'x-attempts': attempts,
+      'x-last-error': String(err.message || err).slice(0, 500),
+      'x-original-queue': queue,
+    };
+    const log = { queue, attempts, documentId: payload && payload.documentId, err: err.message };
+
+    try {
+      if (retryable && attempts < MAX_ATTEMPTS) {
+        await this.sendToQueue(`${queue}.retry`, msg.content, { messageId: msg.properties.messageId, headers });
+        this.logger.warn(log, `Handler failed, retrying in ${RETRY_DELAY_MS / 1000}s`);
+      } else {
+        await this.sendToQueue(DEAD_QUEUE, msg.content, { messageId: msg.properties.messageId, headers });
+        this.logger.error(log, 'Handler failed permanently, moved to dead-letter queue');
+        // Tell the document service, unless this IS the failure consumer (avoids a loop).
+        if (queue !== QUEUES.DOC_FAILED.name && payload && payload.documentId) {
+          await this.publish(EVENTS.DOC_FAILED, {
+            documentId: payload.documentId, queue, attempts, error: headers['x-last-error'],
+          });
+        }
+      }
+      this.channel.ack(msg);
+    } catch (sendErr) {
+      // Could not even park the message: put it back and let RabbitMQ redeliver it.
+      this.logger.error({ ...log, sendErr: sendErr.message }, 'Failure handling failed, requeueing');
+      this.channel.nack(msg, false, true);
+    }
   }
 
   async close() {
+    this.closing = true;
     this.consumers = [];
-    if (this.connection) {
-      this.connection.removeAllListeners('close');
-      await this.connection.close();
-    }
+    if (this.connection) await this.connection.close();
   }
 }
 

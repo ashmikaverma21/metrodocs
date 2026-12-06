@@ -1,5 +1,5 @@
 # MetroDocs local infrastructure.
-# Phase 1: RabbitMQ only. Each service is added here in its own phase.
+# RabbitMQ (events) and MinIO (S3-compatible file storage). Each service is added here in its own phase.
 services:
   rabbitmq:
     image: rabbitmq:3.13-management
@@ -18,5 +18,23 @@ services:
       timeout: 5s
       retries: 5
 
+  # S3-compatible object storage. The official minio/minio image was removed from
+  # Docker Hub in 2025; pgsty/minio is a maintained community fork with the same settings.
+  # The app talks to it with the official AWS SDK, so moving to AWS S3 is only a .env change.
+  # The document service creates the bucket on startup if it does not exist.
+  minio:
+    image: pgsty/minio:latest
+    container_name: metrodocs-minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: metrodocs
+      MINIO_ROOT_PASSWORD: metrodocs-secret
+    ports:
+      - "9000:9000"   # S3 API: the app connects here
+      - "9001:9001"   # web console: http://localhost:9001
+    volumes:
+      - minio-data:/data
+
 volumes:
   rabbitmq-data:
+  minio-data:

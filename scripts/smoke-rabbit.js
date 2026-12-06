@@ -9,10 +9,10 @@ const url = config.optional('RABBIT_URL', 'amqp://metrodocs:metrodocs@localhost:
   const rabbit = await new RabbitClient(url, log).connect({ retries: 3 });
 
   const received = new Promise((resolve) => {
-    rabbit.consume('smoke.test', 'smoke.ping', async (payload) => {
+    rabbit.consume('smoke.test', async (payload) => {
       log.info({ payload }, 'Message received back from RabbitMQ');
       resolve();
-    });
+    }, { bindTo: 'smoke.ping' });
   });
 
   await rabbit.publish('smoke.ping', { hello: 'MetroDocs', at: new Date().toISOString() });
