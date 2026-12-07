@@ -71,7 +71,7 @@ export default function Pipeline() {
                     <Link to={`/documents/${d.id}`} className="font-semibold hover:text-line-blue">{d.title}</Link>
                     <div className="text-xs text-muted">{d.source === 'email' ? 'Email' : 'Upload'} · {timeAgo(d.createdAt)}</div>
                   </td>
-                  <td className="px-3 py-3"><PipelineSteps status={d.status} compact /></td>
+                  <td className="px-3 py-3"><PipelineSteps status={d.status} failedQueue={d.failedQueue} failureReason={d.failureReason} compact /></td>
                   <td className="px-3 py-3 capitalize">{d.docType ? typeLabel(d.docType) : <span className="text-muted">…</span>}</td>
                   <td className="px-3 py-3">{d.departments.length ? d.departments.map((x) => x.code).join(', ') : <span className="text-muted">…</span>}</td>
                   <td className="px-3 py-3"><PriorityPill priority={d.priority} /></td>

@@ -16,12 +16,17 @@ const PROCESSES = [
   ['gateway', 'services/gateway/src/index.js'],
 ].filter(([name]) => !disabled.includes(name));
 
+// Small hosts (e.g. 512 MB for the whole container) need a heap cap per process,
+// otherwise seven Node processes together can run out of memory.
+const heapMb = Number(process.env.CHILD_HEAP_MB || 0);
+const nodeArgs = heapMb ? [`--max-old-space-size=${heapMb}`, '--max-semi-space-size=2'] : [];
+
 const children = new Map();
 let stopping = false;
 
 function start(name, file, delay = 0) {
   setTimeout(() => {
-    const child = spawn(process.execPath, [path.join(root, file)], { cwd: root, env: process.env, stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn(process.execPath, [...nodeArgs, path.join(root, file)], { cwd: root, env: process.env, stdio: ['ignore', 'pipe', 'pipe'] });
     children.set(name, child);
     const prefix = (stream, out) => stream.on('data', (buf) => buf.toString().split('\n').filter(Boolean).forEach((l) => out.write(`[${name}] ${l}\n`)));
     prefix(child.stdout, process.stdout);

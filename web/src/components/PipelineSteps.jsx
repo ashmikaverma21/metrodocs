@@ -16,15 +16,18 @@ function progress(status) {
   }
 }
 
-export default function PipelineSteps({ status, compact = false }) {
-  const reached = progress(status);
+// Which dot turns red when a document failed: the step that gave up.
+const FAILED_AT = { 'q.ocr': 1, 'q.ai': 2, 'q.notifier': 3 };
+
+export default function PipelineSteps({ status, failedQueue, failureReason, compact = false }) {
   const failed = status === 'failed';
+  const reached = failed ? (FAILED_AT[failedQueue] ?? 1) : progress(status);
   return (
-    <div className="flex items-center" aria-label={`Pipeline: ${status}`}>
+    <div className="flex items-center" aria-label={`Pipeline: ${status}`} title={failed && failureReason ? failureReason : undefined}>
       {STEPS.map((s, i) => {
         const done = i < reached;
         const active = i === reached && !failed && status !== 'processed';
-        const colour = failed && i === Math.max(reached, 1) ? 'bg-line-red border-line-red'
+        const colour = failed && i === reached ? 'bg-line-red border-line-red'
           : done ? 'bg-line-green border-line-green'
           : active ? 'bg-white border-line-amber animate-pulse' : 'bg-white border-rule';
         return (

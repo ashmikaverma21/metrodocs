@@ -147,7 +147,7 @@ export default function DocumentDetail() {
         <div className="grid gap-6 content-start">
           <Card>
             <h2 className="text-lg font-bold mb-4">Pipeline</h2>
-            <PipelineSteps status={doc.status} />
+            <PipelineSteps status={doc.status} failedQueue={doc.failedQueue} failureReason={doc.failureReason} />
             {doc.reviewReasons.length > 0 && <p className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{doc.reviewReasons.join('; ')}</p>}
             {doc.failureReason && <p className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-800">{doc.failureReason}</p>}
             <ol className="mt-4 space-y-2 text-sm">

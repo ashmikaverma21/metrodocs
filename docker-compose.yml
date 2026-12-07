@@ -2,6 +2,7 @@
 #   npm run infra:up                     -> only RabbitMQ + MinIO (for npm run dev)
 #   docker compose --profile app up --build -> the whole system in containers, open http://localhost:4000
 # MongoDB stays on Atlas (MONGO_URL from .env).
+# On a server, set PUBLIC_URL, PUBLIC_S3_URL and APP_PORT in .env (see deploy/README.md).
 
 x-app: &app
   build: .
@@ -13,10 +14,10 @@ x-app: &app
     NODE_ENV: production
     RABBIT_URL: amqp://metrodocs:metrodocs@rabbitmq:5672
     S3_ENDPOINT: http://minio:9000
-    S3_PUBLIC_ENDPOINT: http://localhost:9000
+    S3_PUBLIC_ENDPOINT: ${PUBLIC_S3_URL:-http://localhost:9000}
     AUTH_SERVICE_URL: http://auth:4001
     DOCUMENT_SERVICE_URL: http://document:4002
-    WEB_ORIGIN: http://localhost:4000
+    WEB_ORIGIN: ${PUBLIC_URL:-http://localhost:4000}
   depends_on:
     rabbitmq:
       condition: service_healthy
@@ -48,8 +49,9 @@ services:
     container_name: metrodocs-minio
     command: server /data --console-address ":9001"
     environment:
-      MINIO_ROOT_USER: metrodocs
-      MINIO_ROOT_PASSWORD: metrodocs-secret
+      # Same values the services use to log in, so they always match (.env on a server sets a strong secret).
+      MINIO_ROOT_USER: ${AWS_ACCESS_KEY_ID:-metrodocs}
+      MINIO_ROOT_PASSWORD: ${AWS_SECRET_ACCESS_KEY:-metrodocs-secret}
     ports:
       - "9000:9000"   # S3 API
       - "9001:9001"   # console: http://localhost:9001
@@ -60,7 +62,7 @@ services:
     <<: *app
     command: ["node", "services/gateway/src/index.js"]
     ports:
-      - "4000:4000"   # the app and the API: http://localhost:4000
+      - "${APP_PORT:-4000}:4000"   # the app and the API: http://localhost:4000 (port 80 on a server)
     environment:
       <<: *app-env
       GATEWAY_PORT: "4000"

@@ -23,6 +23,8 @@ function documentListItem(doc, deadlineCount = 0) {
     deadlineCount,
     createdAt: doc.createdAt,
     processedAt: doc.processedAt || null,
+    failedQueue: doc.failedQueue || null,
+    failureReason: doc.failureReason || null,
     lastStep: doc.timeline && doc.timeline.length ? doc.timeline[doc.timeline.length - 1] : null,
   };
 }
@@ -53,7 +55,6 @@ function documentDetail(doc, deadlines, fileUrl) {
     summary: doc.summary || { en: [], ml: [] },
     tags: doc.tags || [],
     reviewReasons: doc.reviewReasons || [],
-    failureReason: doc.failureReason || null,
     timeline: doc.timeline || [],
     deadlines: deadlines.map(deadlineItem),
     fileUrl, // short-lived signed link to the original file
